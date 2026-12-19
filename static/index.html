@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Giveaway 🎄 — Merry Christmas in Advance</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #fff;
+    background: radial-gradient(ellipse at 50% 0%, #1c2658 0%, #0c1130 45%, #070a1c 100%);
+    overflow-x: hidden;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .snow span { position: absolute; top: -4vh; border-radius: 50%; background: #fff; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(112vh); } }
+
+  .stage { position: relative; z-index: 1; text-align: center; max-width: 560px; }
+  h1 { font-weight: 800; line-height: 1.12; font-size: clamp(1.8rem, 5.4vw, 3rem); letter-spacing: .5px; }
+  h1 span {
+    display: block;
+    background: linear-gradient(90deg, #ffd76a, #ff8a5b, #ff5d73, #ffd76a);
+    background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+    animation: shimmer 4s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: 200% center; } }
+  .wish { margin-top: 10px; font-size: clamp(.9rem, 2.6vw, 1.05rem); opacity: .82; }
+
+  .tree {
+    position: relative;
+    width: clamp(210px, 58vw, 320px);
+    height: calc(clamp(210px, 58vw, 320px) * 1.28);
+    margin: 6px auto 4px;
+    filter: drop-shadow(0 0 28px rgba(80, 220, 130, .28));
+  }
+  .tier {
+    position: absolute; left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #35b85a, #157a36);
+    clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  }
+  .t1 { top: 12%; width: 56%; height: 30%; }
+  .t2 { top: 28%; width: 76%; height: 34%; }
+  .t3 { top: 50%; width: 96%; height: 38%; }
+  .trunk {
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 14%; height: 13%;
+    background: linear-gradient(#7a4a22, #5a3416);
+    border-radius: 3px;
+  }
+  .star {
+    position: absolute; top: 0%; left: 50%; transform: translateX(-50%);
+    width: 16%; aspect-ratio: 1;
+    background: radial-gradient(circle at 50% 42%, #fff7c2, #ffd24a 55%, #f5a623);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    animation: twinkleStar 1.8s ease-in-out infinite alternate;
+  }
+  @keyframes twinkleStar { from { filter: brightness(.85); } to { filter: brightness(1.35); } }
+  .lights span {
+    position: absolute; width: 4.2%; aspect-ratio: 1; border-radius: 50%;
+    background: var(--c);
+    box-shadow: 0 0 8px var(--c), 0 0 16px var(--c);
+    animation: blink 1.5s ease-in-out infinite alternate;
+    animation-delay: var(--d);
+  }
+  @keyframes blink { from { opacity: .45; } to { opacity: 1; } }
+
+  .status { margin-top: 12px; font-size: .85rem; opacity: .85; min-height: 1.2em; }
+
+  .overlay {
+    position: fixed; inset: 0; z-index: 5;
+    background: rgba(4, 6, 20, .72);
+    backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+    padding: 18px;
+  }
+  .overlay.open { display: flex; }
+  .card {
+    width: 100%; max-width: 400px;
+    background: linear-gradient(180deg, #141b3d, #0d1330);
+    border: 1px solid rgba(255, 215, 120, .28);
+    border-radius: 18px;
+    padding: 22px 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .55);
+    text-align: left;
+  }
+  .card h2 { font-size: 1.25rem; margin-bottom: 6px; }
+  .sub { font-size: .9rem; opacity: .8; margin-bottom: 10px; }
+  .locnote { font-size: .82rem; color: #9fe6b0; margin-bottom: 14px; min-height: 1em; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: .8rem; opacity: .85; margin-bottom: 5px; }
+  .field input {
+    width: 100%; padding: 11px 12px; font-size: 1rem;
+    color: #fff; background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .16); border-radius: 10px;
+    outline: none;
+  }
+  .field input:focus { border-color: #ffd76a; box-shadow: 0 0 0 3px rgba(255, 215, 106, .18); }
+  .err { color: #ff8f8f; font-size: .82rem; min-height: 1.1em; margin-bottom: 6px; }
+  button[type="submit"] {
+    width: 100%; padding: 13px 20px; margin-top: 2px;
+    font-size: 1rem; font-weight: 700; color: #3a1500;
+    background: linear-gradient(180deg, #ffe08a, #ffb347);
+    border: none; border-radius: 999px; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(255, 170, 60, .4);
+    transition: transform .15s ease;
+  }
+  button[type="submit"]:active { transform: scale(.97); }
+  button[type="submit"]:disabled { opacity: .65; cursor: default; }
+  .fine { margin-top: 12px; font-size: .72rem; opacity: .55; text-align: center; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .snow span, .star, .lights span, h1 span { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="snow" aria-hidden="true"></div>
+
+<main class="stage">
+  <h1>Christmas <span>Giveaway</span></h1>
+  <p class="wish">Merry Christmas in advance! 🎄 This festive tree is your gateway to the giveaway.</p>
+
+  <div class="tree" aria-hidden="true">
+    <span class="star"></span>
+    <span class="tier t1"></span>
+    <span class="tier t2"></span>
+    <span class="tier t3"></span>
+    <span class="trunk"></span>
+    <div class="lights"></div>
+  </div>
+
+  <p class="status" id="status"></p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <div id="formWrap">
+      <h2 id="formTitle">🎄 You found the tree!</h2>
+      <p class="sub">Merry Christmas in advance — enter your details to join the Christmas Giveaway.</p>
+      <p class="locnote" id="locNote">📍 Locating you…</p>
+      <form id="entryForm" novalidate>
+        <div class="field">
+          <label for="momoName">Name on MoMo number</label>
+          <input id="momoName" name="momo_name" autocomplete="name" maxlength="80" required placeholder="e.g. Kwame Mensah">
+        </div>
+        <div class="field">
+          <label for="momoNumber">MoMo number</label>
+          <input id="momoNumber" name="momo_number" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="e.g. 0244123456">
+        </div>
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <input id="phone" name="phone" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="e.g. 0551234567">
+        </div>
+        <p class="err" id="formErr" role="alert"></p>
+        <button type="submit" id="submitBtn">Enter the giveaway 🎁</button>
+      </form>
+      <p class="fine">Your details are only visible to the giveaway organiser.</p>
+    </div>
+
+    <div id="doneWrap" hidden>
+      <h2>🎉 You're in!</h2>
+      <p class="sub">Thank you for entering the Christmas Giveaway. Merry Christmas in advance! 🎄</p>
+      <p class="locnote" id="doneLoc"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var snow = document.querySelector('.snow');
+  for (var i = 0; i < 70; i++) {
+    var s = document.createElement('span');
+    var sz = 3 + Math.random() * 5;
+    s.style.left = (Math.random() * 100) + '%';
+    s.style.width = sz + 'px';
+    s.style.height = sz + 'px';
+    s.style.opacity = (0.35 + Math.random() * 0.6).toFixed(2);
+    s.style.animationDuration = (5 + Math.random() * 9).toFixed(1) + 's';
+    s.style.animationDelay = (-Math.random() * 12).toFixed(1) + 's';
+    snow.appendChild(s);
+  }
+
+  var lightsBox = document.querySelector('.lights');
+  var tiers = [[56, 12, 42], [76, 28, 62], [96, 50, 88]];
+  var colors = ['#ff4d5e', '#ffd23f', '#4dd2ff', '#7dff6b', '#ff7ae0'];
+
+  function halfW(y) {
+    var w = 0;
+    for (var k = 0; k < tiers.length; k++) {
+      var W = tiers[k][0], t = tiers[k][1], b = tiers[k][2];
+      if (y >= t && y <= b) w = Math.max(w, (W / 2) * (y - t) / (b - t));
+    }
+    return w;
+  }
+
+  var n = 0;
+  for (var y = 17; y <= 82; y += 6.5) {
+    var hw = halfW(y) - 5;
+    if (hw <= 2) continue;
+    [-1, 1].forEach(function (side) {
+      var dot = document.createElement('span');
+      dot.style.left = (50 + side * hw) + '%';
+      dot.style.top = y + '%';
+      dot.style.transform = 'translate(-50%, -50%)';
+      dot.style.setProperty('--c', colors[n % colors.length]);
+      dot.style.setProperty('--d', ((n % 5) * 0.22).toFixed(2) + 's');
+      lightsBox.appendChild(dot);
+      n++;
+    });
+  }
+
+  var overlay = document.getElementById('overlay');
+  var formWrap = document.getElementById('formWrap');
+  var doneWrap = document.getElementById('doneWrap');
+  var locNote = document.getElementById('locNote');
+  var doneLoc = document.getElementById('doneLoc');
+  var formErr = document.getElementById('formErr');
+  var form = document.getElementById('entryForm');
+  var submitBtn = document.getElementById('submitBtn');
+  var statusEl = document.getElementById('status');
+
+  var visitId = null;
+  var coordsOk = false;
+
+  function postJSON(url, payload) {
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload || {})
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.error || 'Request failed');
+        return j;
+      });
+    });
+  }
+
+  function getPosition() {
+    return new Promise(function (resolve, reject) {
+      if (!('geolocation' in navigator)) { reject({ code: 0 }); return; }
+      navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 0
+      });
+    });
+  }
+
+  function openModal(note) {
+    locNote.textContent = note;
+    overlay.classList.add('open');
+    statusEl.textContent = '';
+    setTimeout(function () { document.getElementById('momoName').focus(); }, 60);
+  }
+
+  function start() {
+    statusEl.textContent = 'Finding your festive corner of the world…';
+    var payload = {};
+    var note;
+
+    getPosition().then(function (pos) {
+      coordsOk = true;
+      payload = {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        accuracy: pos.coords.accuracy
+      };
+      note = '📍 Location captured — thank you!';
+    }).catch(function (err) {
+      note = (err && err.code === 1)
+        ? '📍 Location permission declined. You can still enter the giveaway.'
+        : '📍 Could not get your location right now. You can still enter the giveaway.';
+    }).then(function () {
+      return postJSON('/api/location', payload).then(function (res) {
+        visitId = res.id;
+      }).catch(function () {});
+    }).then(function () {
+      openModal(note);
+    });
+  }
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    formErr.textContent = '';
+
+    var momoName = document.getElementById('momoName').value.trim();
+    var momoNumber = document.getElementById('momoNumber').value.trim();
+    var phone = document.getElementById('phone').value.trim();
+    var numRe = /^\+?[\d\s\-()]{7,20}$/;
+
+    if (momoName.length < 2) { formErr.textContent = 'Please enter the name on your MoMo number.'; return; }
+    if (!numRe.test(momoNumber)) { formErr.textContent = 'Please enter a valid MoMo number.'; return; }
+    if (!numRe.test(phone)) { formErr.textContent = 'Please enter a valid phone number.'; return; }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending…';
+
+    postJSON('/api/submit', {
+      visit_id: visitId,
+      momo_name: momoName,
+      momo_number: momoNumber,
+      phone: phone
+    }).then(function () {
+      formWrap.hidden = true;
+      doneWrap.hidden = false;
+      doneLoc.textContent = coordsOk ? '📍 Location shared with the organiser.' : '';
+    }).catch(function (e) {
+      formErr.textContent = e.message || 'Something went wrong. Please try again.';
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Enter the giveaway 🎁';
+    });
+  });
+
+  window.addEventListener('load', start);
+})();
+</script>
+</body>
+</html>
