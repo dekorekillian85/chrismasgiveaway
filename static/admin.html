@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Giveaway — Admin</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #0b1024; color: #eef1ff; padding: 22px 16px; min-height: 100vh;
+  }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  h1 { font-size: 1.3rem; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type="search"] {
+    padding: 9px 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.06); color: #fff; font-size: .9rem; min-width: 220px; outline: none;
+  }
+  button {
+    padding: 9px 16px; border-radius: 9px; border: none; cursor: pointer;
+    font-weight: 700; color: #3a1500; background: linear-gradient(180deg,#ffe08a,#ffb347);
+  }
+  button:disabled { opacity: .6; cursor: default; }
+  .stats { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+  .stat {
+    background: linear-gradient(180deg,#141b3d,#0d1330);
+    border: 1px solid rgba(255,215,120,.22); border-radius: 14px;
+    padding: 14px 18px; min-width: 150px;
+  }
+  .stat .n { font-size: 1.6rem; font-weight: 800; }
+  .stat .l { font-size: .76rem; opacity: .7; margin-top: 2px; }
+  .table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid rgba(255,255,255,.1); }
+  table { width: 100%; border-collapse: collapse; font-size: .86rem; min-width: 920px; }
+  th, td { padding: 10px 12px; text-align: left; white-space: nowrap; }
+  th { position: sticky; top: 0; background: #131a3a; font-size: .74rem; letter-spacing: .04em; text-transform: uppercase; opacity: .85; }
+  tbody tr:nth-child(even) { background: rgba(255,255,255,.03); }
+  td a { color: #8fd0ff; }
+  .badge { padding: 3px 9px; border-radius: 999px; font-size: .72rem; font-weight: 700; }
+  .badge.ok { background: rgba(60,200,120,.18); color: #7dffb0; }
+  .badge.wait { background: rgba(255,190,70,.16); color: #ffd88a; }
+  .empty { padding: 28px; text-align: center; opacity: .6; }
+  .msg { margin-bottom: 12px; font-size: .85rem; color: #ff9a9a; min-height: 1em; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎄 Christmas Giveaway — Admin</h1>
+  <div class="controls">
+    <input type="search" id="search" placeholder="Search name, number, IP…">
+    <button id="refreshBtn">Refresh</button>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="statTotal">0</div><div class="l">VISITS LOGGED</div></div>
+  <div class="stat"><div class="n" id="statSubmitted">0</div><div class="l">ENTRIES SUBMITTED</div></div>
+</div>
+
+<p class="msg" id="msg"></p>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Status</th>
+        <th>Name on MoMo</th>
+        <th>MoMo number</th>
+        <th>Phone number</th>
+        <th>IP address</th>
+        <th>Location</th>
+        <th>Accuracy</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="empty" id="empty" hidden>No visits yet.</p>
+</div>
+
+<script>
+(function () {
+  var entries = [];
+  var rowsEl = document.getElementById('rows');
+  var emptyEl = document.getElementById('empty');
+  var msgEl = document.getElementById('msg');
+  var searchEl = document.getElementById('search');
+  var refreshBtn = document.getElementById('refreshBtn');
+
+  function cell(tr, text) {
+    var td = document.createElement('td');
+    td.textContent = text == null || text === '' ? '—' : text;
+    tr.appendChild(td);
+    return td;
+  }
+
+  function fmtDate(s) {
+    if (!s) return null;
+    var d = new Date(s);
+    return isNaN(d.getTime()) ? s : d.toLocaleString();
+  }
+
+  function render() {
+    var term = searchEl.value.trim().toLowerCase();
+    var list = entries.filter(function (e) {
+      if (!term) return true;
+      var hay = [e.momo_name, e.momo_number, e.phone, e.ip].join(' ').toLowerCase();
+      return hay.indexOf(term) !== -1;
+    });
+
+    rowsEl.textContent = '';
+    emptyEl.hidden = list.length !== 0;
+
+    list.forEach(function (e) {
+      var tr = document.createElement('tr');
+      cell(tr, fmtDate(e.created_at));
+
+      var st = document.createElement('td');
+      var badge = document.createElement('span');
+      badge.className = 'badge ' + (e.submitted_at ? 'ok' : 'wait');
+      badge.textContent = e.submitted_at ? 'Submitted' : 'Pending';
+      st.appendChild(badge);
+      tr.appendChild(st);
+
+      cell(tr, e.momo_name);
+      cell(tr, e.momo_number);
+      cell(tr, e.phone);
+      cell(tr, e.ip);
+
+      var locTd = document.createElement('td');
+      if (e.lat !== null && e.lng !== null) {
+        var a = document.createElement('a');
+        a.href = 'https://www.google.com/maps?q=' + e.lat + ',' + e.lng;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = e.lat.toFixed(5) + ', ' + e.lng.toFixed(5);
+        locTd.appendChild(a);
+      } else {
+        locTd.textContent = '—';
+      }
+      tr.appendChild(locTd);
+
+      cell(tr, e.accuracy !== null ? Math.round(e.accuracy) + ' m' : null);
+      rowsEl.appendChild(tr);
+    });
+  }
+
+  function load() {
+    refreshBtn.disabled = true;
+    msgEl.textContent = '';
+    fetch('/admin/api/entries').then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (data) {
+      entries = data.entries || [];
+      document.getElementById('statTotal').textContent = data.total || 0;
+      document.getElementById('statSubmitted').textContent = data.submitted || 0;
+      render();
+    }).catch(function (e) {
+      msgEl.textContent = 'Could not load entries: ' + e.message;
+    }).finally(function () {
+      refreshBtn.disabled = false;
+    });
+  }
+
+  searchEl.addEventListener('input', render);
+  refreshBtn.addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>
